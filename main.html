@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Le Messager</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'messager-gold': '#D4AF37',
+                        'messager-blue': '#001044', /* New Dark Blue */
+                        'messager-blue-light': '#021a6b', /* Lighter Blue for sections */
+                        'messager-cream': '#f4f1ea',
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #001044;
+            color: #f4f1ea;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #001044;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1a2c66;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D4AF37;
+        }
+
+        .text-gold { color: #D4AF37; }
+        .bg-gold { background-color: #D4AF37; }
+
+        .hero-pattern {
+            background-image: radial-gradient(circle at 2px 2px, rgba(212, 175, 55, 0.1) 1px, transparent 0);
+            background-size: 40px 40px;
+        }
+
+        /* Hover underlines */
+        .hover-underline { position: relative; }
+        .hover-underline::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -2px;
+            left: 0;
+            background-color: #D4AF37;
+            transition: width 0.3s ease;
+        }
+        .hover-underline:hover::after { width: 100%; }
+
+        /* Image hover zoom */
+        .img-zoom-container { overflow: hidden; }
+        .img-zoom { transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+        .img-zoom-container:hover .img-zoom { transform: scale(1.1); }
+        
+        /* Preloader */
+        #preloader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #001044;
+            z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* Utility for language switching */
+        .lang-fr { display: none; }
+        body.fr-active .lang-en { display: none; }
+        body.fr-active .lang-fr { display: block; }
+
+        /* Go to Top Button */
+        #go-top-btn {
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+        #go-top-btn.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body class="antialiased font-sans">
+
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="text-center">
+            <h1 class="font-serif text-4xl md:text-6xl text-messager-gold italic mb-4 opacity-0" id="loader-text">Le Messager</h1>
+            <div class="h-[1px] w-0 bg-messager-gold mx-auto" id="loader-line"></div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-300 py-6" id="navbar">
+        <div class="container mx-auto px-6 flex justify-between items-center">
+            <a href="#" class="font-serif text-2xl font-bold tracking-wider z-50 mix-blend-difference text-white relative group">
+                LE MESSAGER
+                <span class="absolute -bottom-2 left-0 w-0 h-[1px] bg-messager-gold group-hover:w-full transition-all duration-300"></span>
+            </a>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center space-x-12 text-sm tracking-widest uppercase">
+                <a href="#about" class="hover-underline mix-blend-difference text-white">
+                    <span class="lang-en">Story</span><span class="lang-fr">Histoire</span>
+                </a>
+                <a href="#menu" class="hover-underline mix-blend-difference text-white">
+                    <span class="lang-en">Menu</span><span class="lang-fr">Menu</span>
+                </a>
+                <a href="#private-dining" class="hover-underline mix-blend-difference text-white">
+                    <span class="lang-en">Private</span><span class="lang-fr">Privé</span>
+                </a>
+                <a href="#gallery" class="hover-underline mix-blend-difference text-white">
+                    <span class="lang-en">Gallery</span><span class="lang-fr">Galerie</span>
+                </a>
+                <a href="#reservations" class="hover-underline mix-blend-difference text-white">
+                    <span class="lang-en">Book</span><span class="lang-fr">Réserver</span>
+                </a>
+                
+                <!-- Language Switcher -->
+                <button id="lang-toggle" class="border border-white/30 px-3 py-1 hover:bg-white hover:text-messager-blue transition-colors rounded-sm mix-blend-difference text-white font-bold">
+                    <span class="lang-en">FR</span><span class="lang-fr">EN</span>
+                </button>
+            </div>
+
+            <!-- Mobile Toggle -->
+            <div class="md:hidden z-50 flex items-center gap-4">
+                <button id="lang-toggle-mobile" class="text-white text-xs border border-white/30 px-2 py-1 uppercase">
+                    <span class="lang-en">FR</span><span class="lang-fr">EN</span>
+                </button>
+                <button id="menu-btn" class="text-white focus:outline-none">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu" class="fixed inset-0 bg-messager-blue transform translate-x-full transition-transform duration-500 ease-in-out flex flex-col justify-center items-center space-y-8 z-40">
+            <a href="#about" class="font-serif text-3xl mobile-link"><span class="lang-en">Our Story</span><span class="lang-fr">Notre Histoire</span></a>
+            <a href="#menu" class="font-serif text-3xl mobile-link"><span class="lang-en">The Menu</span><span class="lang-fr">Le Menu</span></a>
+            <a href="#private-dining" class="font-serif text-3xl mobile-link"><span class="lang-en">Private Dining</span><span class="lang-fr">Privatisation</span></a>
+            <a href="#gallery" class="font-serif text-3xl mobile-link"><span class="lang-en">Gallery</span><span class="lang-fr">Galerie</span></a>
+            <a href="#reservations" class="font-serif text-3xl mobile-link"><span class="lang-en">Reservations</span><span class="lang-fr">Réservations</span></a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-messager-blue/40 to-messager-blue z-10"></div>
+            <!-- Parallax Hero Image -->
+            <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80" 
+                 alt="Restaurant Ambience" 
+                 class="w-full h-full object-cover scale-110" id="hero-img">
+        </div>
+
+        <div class="relative z-20 text-center px-4 max-w-5xl mx-auto hero-content">
+            <p class="text-messager-gold tracking-[0.3em] uppercase text-xs md:text-sm mb-6 font-medium animate-pulse-slow">
+                <span class="lang-en">Douala • Ange Raphaël • Grand Mall</span>
+                <span class="lang-fr">Douala • Ange Raphaël • Grand Mall</span>
+            </p>
+            <h1 class="font-serif text-5xl md:text-7xl lg:text-9xl mb-8 leading-tight drop-shadow-2xl">
+                <span class="block overflow-hidden"><span class="block hero-line text-white">
+                    <span class="lang-en">A Culinary</span><span class="lang-fr">Un Message</span>
+                </span></span>
+                <span class="block overflow-hidden"><span class="block italic text-messager-gold hero-line">
+                    <span class="lang-en">Message</span><span class="lang-fr">Culinaire</span>
+                </span></span>
+                <span class="block overflow-hidden"><span class="block hero-line text-white">
+                    <span class="lang-en">To Your Senses</span><span class="lang-fr">Pour Vos Sens</span>
+                </span></span>
+            </h1>
+            <div class="mt-8 opacity-0 hero-btn">
+                <a href="#reservations" class="inline-block border border-messager-gold text-messager-gold px-10 py-4 hover:bg-messager-gold hover:text-messager-blue transition-all duration-300 uppercase tracking-widest text-sm relative overflow-hidden group">
+                    <span class="relative z-10 font-bold lang-en">Reserve Your Table</span>
+                    <span class="relative z-10 font-bold lang-fr">Réserver Une Table</span>
+                    <div class="absolute inset-0 bg-messager-gold transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out -z-0"></div>
+                </a>
+            </div>
+        </div>
+
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-20 animate-bounce">
+            <span class="text-white/50 text-xs tracking-widest uppercase vertical-text">Scroll</span>
+            <i class="fas fa-chevron-down text-white/50 mt-2"></i>
+        </div>
+    </header>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 md:py-32 relative bg-messager-blue hero-pattern overflow-hidden">
+        <!-- Floating decorative elements -->
+        <div class="absolute top-20 right-0 w-64 h-64 bg-messager-gold/5 rounded-full blur-3xl floating-orb"></div>
+
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row items-center gap-16">
+                <div class="w-full md:w-1/2 relative reveal-left">
+                    <div class="relative z-10 img-zoom-container group">
+                        <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Chef Plating" class="w-full grayscale group-hover:grayscale-0 transition-all duration-700 img-zoom shadow-2xl rounded-sm">
+                        <div class="absolute bottom-4 right-4 bg-messager-gold text-messager-blue px-4 py-2 font-serif italic text-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                            Douala, Cameroon
+                        </div>
+                    </div>
+                    <!-- Decorative Border -->
+                    <div class="absolute -top-6 -left-6 w-full h-full border border-messager-gold/30 -z-0 hidden md:block transition-transform duration-500 hover:translate-x-2 hover:translate-y-2"></div>
+                </div>
+                
+                <div class="w-full md:w-1/2 reveal-right">
+                    <h4 class="text-messager-gold tracking-widest uppercase text-sm mb-4 flex items-center gap-2">
+                        <span class="w-8 h-[1px] bg-messager-gold"></span>
+                        <span class="lang-en">Our Story</span><span class="lang-fr">Notre Histoire</span>
+                    </h4>
+                    <h2 class="font-serif text-4xl md:text-5xl mb-8 leading-tight">
+                        <span class="lang-en">The Heart of <br><span class="italic text-gray-400">Douala</span></span>
+                        <span class="lang-fr">Le Cœur de <br><span class="italic text-gray-400">Douala</span></span>
+                    </h2>
+                    <div class="space-y-6 text-gray-300 font-light leading-relaxed">
+                        <p>
+                            <span class="lang-en">We are a premier restaurant in Douala, with prestigious locations at <strong>Ange Raphaël</strong> and <strong>Douala Grand Mall</strong>.</span>
+                            <span class="lang-fr">Nous sommes un restaurant de référence à Douala, situé à <strong>Ange Raphaël</strong> et au <strong>Douala Grand Mall</strong>.</span>
+                        </p>
+                        <p>
+                            <span class="lang-en">Our warm and inviting atmosphere is ideal for your family meals, gatherings with friends, or professional business lunches. Whether you choose to dine in, enjoy our terrace, or take away, we deliver excellence.</span>
+                            <span class="lang-fr">Notre cadre chaleureux est idéal pour vos repas en 𝐟𝐚𝐦𝐢𝐥𝐥𝐞, entre 𝐚𝐦𝐢𝐬 ou vos 𝐝𝐞́𝐣𝐞𝐮𝐧𝐞𝐫𝐬 𝐝’𝐚𝐟𝐟𝐚𝐢𝐫𝐞𝐬. Que ce soit sur place, en terrasse ou à emporter, nous vous offrons l'excellence.</span>
+                        </p>
+                    </div>
+                    
+                    <!-- Services Icons -->
+                    <div class="flex gap-6 mt-8 mb-8 text-sm uppercase tracking-wider text-messager-gold/80">
+                        <div class="flex flex-col items-center gap-2">
+                            <i class="fas fa-utensils text-2xl"></i>
+                            <span class="lang-en">Dine-in</span><span class="lang-fr">Sur Place</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-2">
+                            <i class="fas fa-chair text-2xl"></i>
+                            <span class="lang-en">Terrace</span><span class="lang-fr">Terrasse</span>
+                        </div>
+                         <div class="flex flex-col items-center gap-2">
+                            <i class="fas fa-shopping-bag text-2xl"></i>
+                            <span class="lang-en">Takeout</span><span class="lang-fr">A Emporter</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex items-center gap-6">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/e/e4/Signature_sample.svg" alt="Chef Signature" class="h-16 opacity-60 invert">
+                        <div class="h-px flex-1 bg-gradient-to-r from-gray-700 to-transparent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Expanded Menu Section -->
+    <section id="menu" class="py-24 bg-messager-blue-light relative">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 reveal-up">
+                <h4 class="text-messager-gold tracking-widest uppercase text-sm mb-4">
+                    <span class="lang-en">Gastronomy</span><span class="lang-fr">Gastronomie</span>
+                </h4>
+                <h2 class="font-serif text-4xl md:text-6xl text-white">
+                    <span class="lang-en">The Collection</span><span class="lang-fr">La Collection</span>
+                </h2>
+                <div class="w-24 h-[1px] bg-messager-gold mx-auto mt-8"></div>
+            </div>
+
+            <!-- Categories -->
+            <div class="flex flex-wrap justify-center gap-8 mb-16 text-sm uppercase tracking-widest text-gray-400 reveal-up">
+                <button class="hover:text-messager-gold transition-colors active-cat text-messager-gold">
+                    <span class="lang-en">Starters</span><span class="lang-fr">Entrées</span>
+                </button>
+                <button class="hover:text-messager-gold transition-colors">
+                    <span class="lang-en">Mains</span><span class="lang-fr">Plats</span>
+                </button>
+                <button class="hover:text-messager-gold transition-colors">
+                    <span class="lang-en">Desserts</span><span class="lang-fr">Desserts</span>
+                </button>
+                <button class="hover:text-messager-gold transition-colors">
+                    <span class="lang-en">Cocktails</span><span class="lang-fr">Cocktails</span>
+                </button>
+            </div>
+
+            <!-- Menu Grid (Starters & Mains Mixed for visual) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-20 max-w-6xl mx-auto">
+                
+                <!-- Item 1 -->
+                <div class="menu-item flex gap-6 group cursor-pointer hover:translate-x-2 transition-transform duration-300">
+                    <div class="w-28 h-28 flex-shrink-0 overflow-hidden rounded-full border-2 border-messager-blue shadow-lg relative">
+                        <div class="absolute inset-0 bg-messager-gold/20 opacity-0 group-hover:opacity-100 transition-opacity z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1608039829572-78524f79c4c7?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover group-hover:scale-110 group-hover:rotate-3 transition-transform duration-700" alt="Dish">
+                    </div>
+                    <div class="flex-grow pt-2">
+                        <div class="flex justify-between items-baseline mb-2 border-b border-gray-700 pb-2 relative overflow-hidden">
+                            <h3 class="font-serif text-2xl group-hover:text-messager-gold transition-colors">Le Canard à l'Orange</h3>
+                            <span class="font-serif text-xl text-messager-gold">8 500 FCFA</span>
+                            <div class="absolute bottom-0 left-0 w-full h-[1px] bg-messager-gold transform -translate-x-full group-hover:translate-x-0 transition-transform duration-500"></div>
+                        </div>
+                        <p class="text-sm text-gray-400 italic">
+                            <span class="lang-en">Slow-roasted duck breast, citrus reduction, wild rice</span>
+                            <span class="lang-fr">Magret de canard rôti, réduction d'agrumes, riz sauvage</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Item 2 -->
+                <div class="menu-item flex gap-6 group cursor-pointer hover:translate-x-2 transition-transform duration-300">
+                    <div class="w-28 h-28 flex-shrink-0 overflow-hidden rounded-full border-2 border-messager-blue shadow-lg relative">
+                        <div class="absolute inset-0 bg-messager-gold/20 opacity-0 group-hover:opacity-100 transition-opacity z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1600891964092-4316c288032e?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover group-hover:scale-110 group-hover:rotate-3 transition-transform duration-700" alt="Dish">
+                    </div>
+                    <div class="flex-grow pt-2">
+                        <div class="flex justify-between items-baseline mb-2 border-b border-gray-700 pb-2 relative overflow-hidden">
+                            <h3 class="font-serif text-2xl group-hover:text-messager-gold transition-colors">Truffle Risotto</h3>
+                            <span class="font-serif text-xl text-messager-gold">5 000 FCFA</span>
+                            <div class="absolute bottom-0 left-0 w-full h-[1px] bg-messager-gold transform -translate-x-full group-hover:translate-x-0 transition-transform duration-500"></div>
+                        </div>
+                        <p class="text-sm text-gray-400 italic">
+                            <span class="lang-en">Arborio rice, black truffle shavings, parmesan crisp</span>
+                            <span class="lang-fr">Riz Arborio, copeaux de truffe noire, tuile de parmesan</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Item 3 -->
+                <div class="menu-item flex gap-6 group cursor-pointer hover:translate-x-2 transition-transform duration-300">
+                    <div class="w-28 h-28 flex-shrink-0 overflow-hidden rounded-full border-2 border-messager-blue shadow-lg relative">
+                         <div class="absolute inset-0 bg-messager-gold/20 opacity-0 group-hover:opacity-100 transition-opacity z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover group-hover:scale-110 group-hover:rotate-3 transition-transform duration-700" alt="Dish">
+                    </div>
+                    <div class="flex-grow pt-2">
+                        <div class="flex justify-between items-baseline mb-2 border-b border-gray-700 pb-2 relative overflow-hidden">
+                            <h3 class="font-serif text-2xl group-hover:text-messager-gold transition-colors">Sea Bass Meunière</h3>
+                            <span class="font-serif text-xl text-messager-gold">4 000 FCFA</span>
+                            <div class="absolute bottom-0 left-0 w-full h-[1px] bg-messager-gold transform -translate-x-full group-hover:translate-x-0 transition-transform duration-500"></div>
+                        </div>
+                        <p class="text-sm text-gray-400 italic">
+                            <span class="lang-en">Pan-seared sea bass, brown butter, capers, lemon</span>
+                            <span class="lang-fr">Bar poêlé, beurre noisette, câpres, citron</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Item 4 -->
+                <div class="menu-item flex gap-6 group cursor-pointer hover:translate-x-2 transition-transform duration-300">
+                    <div class="w-28 h-28 flex-shrink-0 overflow-hidden rounded-full border-2 border-messager-blue shadow-lg relative">
+                         <div class="absolute inset-0 bg-messager-gold/20 opacity-0 group-hover:opacity-100 transition-opacity z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1544568100-847a948585b9?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover group-hover:scale-110 group-hover:rotate-3 transition-transform duration-700" alt="Dish">
+                    </div>
+                    <div class="flex-grow pt-2">
+                        <div class="flex justify-between items-baseline mb-2 border-b border-gray-700 pb-2 relative overflow-hidden">
+                            <h3 class="font-serif text-2xl group-hover:text-messager-gold transition-colors">Filet Mignon</h3>
+                            <span class="font-serif text-xl text-messager-gold">5 000 FCFA</span>
+                            <div class="absolute bottom-0 left-0 w-full h-[1px] bg-messager-gold transform -translate-x-full group-hover:translate-x-0 transition-transform duration-500"></div>
+                        </div>
+                        <p class="text-sm text-gray-400 italic">
+                            <span class="lang-en">8oz tenderloin, red wine jus, potato gratin</span>
+                            <span class="lang-fr">Filet 200g, jus au vin rouge, gratin dauphinois</span>
+                        </p>
+                    </div>
+                </div>
+
+                 <!-- Item 5 -->
+                 <div class="menu-item flex gap-6 group cursor-pointer hover:translate-x-2 transition-transform duration-300">
+                    <div class="w-28 h-28 flex-shrink-0 overflow-hidden rounded-full border-2 border-messager-blue shadow-lg relative">
+                         <div class="absolute inset-0 bg-messager-gold/20 opacity-0 group-hover:opacity-100 transition-opacity z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1563227812-0ea4c22e6cc8?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover group-hover:scale-110 group-hover:rotate-3 transition-transform duration-700" alt="Dish">
+                    </div>
+                    <div class="flex-grow pt-2">
+                        <div class="flex justify-between items-baseline mb-2 border-b border-gray-700 pb-2 relative overflow-hidden">
+                            <h3 class="font-serif text-2xl group-hover:text-messager-gold transition-colors">Velouté de Cèpes</h3>
+                            <span class="font-serif text-xl text-messager-gold">4 000 FCFA</span>
+                            <div class="absolute bottom-0 left-0 w-full h-[1px] bg-messager-gold transform -translate-x-full group-hover:translate-x-0 transition-transform duration-500"></div>
+                        </div>
+                        <p class="text-sm text-gray-400 italic">
+                            <span class="lang-en">Porcini mushroom soup, truffle oil, croutons</span>
+                            <span class="lang-fr">Velouté de cèpes, huile de truffe, croûtons</span>
+                        </p>
+                    </div>
+                </div>
+
+                 <!-- Item 6 -->
+                 <div class="menu-item flex gap-6 group cursor-pointer hover:translate-x-2 transition-transform duration-300">
+                    <div class="w-28 h-28 flex-shrink-0 overflow-hidden rounded-full border-2 border-messager-blue shadow-lg relative">
+                         <div class="absolute inset-0 bg-messager-gold/20 opacity-0 group-hover:opacity-100 transition-opacity z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1551218808-94e220e084d2?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover group-hover:scale-110 group-hover:rotate-3 transition-transform duration-700" alt="Dish">
+                    </div>
+                    <div class="flex-grow pt-2">
+                        <div class="flex justify-between items-baseline mb-2 border-b border-gray-700 pb-2 relative overflow-hidden">
+                            <h3 class="font-serif text-2xl group-hover:text-messager-gold transition-colors">Crème Brûlée</h3>
+                            <span class="font-serif text-xl text-messager-gold">3 000 FCFA</span>
+                            <div class="absolute bottom-0 left-0 w-full h-[1px] bg-messager-gold transform -translate-x-full group-hover:translate-x-0 transition-transform duration-500"></div>
+                        </div>
+                        <p class="text-sm text-gray-400 italic">
+                            <span class="lang-en">Madagascan vanilla bean, fresh berries</span>
+                            <span class="lang-fr">Vanille de Madagascar, fruits rouges frais</span>
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+            
+            <div class="text-center mt-20">
+                <a href="#" class="text-sm uppercase tracking-widest border border-messager-gold text-messager-gold px-8 py-3 hover:bg-messager-gold hover:text-messager-blue transition-colors">
+                    <span class="lang-en">View Full Menu</span><span class="lang-fr">Voir le Menu Complet</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Parallax Quote -->
+    <section class="h-[60vh] relative overflow-hidden flex items-center justify-center">
+        <div class="absolute inset-0 bg-fixed bg-center bg-cover" style="background-image: url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');">
+            <div class="absolute inset-0 bg-messager-blue/80 mix-blend-multiply"></div>
+        </div>
+        <div class="relative z-10 text-center px-4" id="quote-container">
+             <i class="fas fa-quote-left text-4xl text-messager-gold mb-8 opacity-80"></i>
+             <h3 class="font-serif text-3xl md:text-5xl italic leading-relaxed max-w-4xl mx-auto text-white">
+                 <span class="lang-en">"One does not eat at Le Messager simply to feed the body, but to hear the whispers of culinary art."</span>
+                 <span class="lang-fr">"On ne mange pas au Messager simplement pour nourrir le corps, mais pour entendre les murmures de l'art culinaire."</span>
+             </h3>
+             <div class="w-16 h-1 bg-messager-gold mx-auto mt-8 mb-4"></div>
+             <p class="text-sm tracking-widest uppercase text-gray-300">- The Gastronome Weekly</p>
+        </div>
+    </section>
+
+    <!-- Private Dining Section (New) -->
+    <section id="private-dining" class="py-24 bg-messager-blue relative overflow-hidden">
+        <div class="absolute -right-32 top-1/2 w-96 h-96 border border-messager-gold/10 rounded-full rotate-12"></div>
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col-reverse md:flex-row items-center gap-20">
+                <div class="w-full md:w-1/2 reveal-left">
+                     <h4 class="text-messager-gold tracking-widest uppercase text-sm mb-4">
+                        <span class="lang-en">Exclusive</span><span class="lang-fr">Exclusivité</span>
+                    </h4>
+                    <h2 class="font-serif text-4xl md:text-5xl mb-6 text-white">
+                        <span class="lang-en">Private Dining & Events</span>
+                        <span class="lang-fr">Privatisation & Événements</span>
+                    </h2>
+                    <p class="text-gray-400 leading-relaxed mb-6 font-light">
+                        <span class="lang-en">Host your next gathering in the sanctuary of Le Messager. Whether an intimate dinner for two or a corporate gala, our dedicated team curates bespoke menus and environments.</span>
+                        <span class="lang-fr">Organisez votre prochaine réunion dans le sanctuaire du Messager. Qu'il s'agisse d'un dîner intime pour deux ou d'un gala d'entreprise, notre équipe dévouée conçoit des menus et des ambiances sur mesure.</span>
+                    </p>
+                    <ul class="space-y-4 mb-8 text-gray-300">
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-wine-glass text-messager-gold"></i>
+                            <span class="lang-en">Sommelier-curated wine pairings</span><span class="lang-fr">Accords mets et vins par notre sommelier</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-music text-messager-gold"></i>
+                            <span class="lang-en">Live ambient music available</span><span class="lang-fr">Musique d'ambiance live disponible</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-users text-messager-gold"></i>
+                            <span class="lang-en">Capacity up to 50 guests</span><span class="lang-fr">Capacité jusqu'à 50 invités</span>
+                        </li>
+                    </ul>
+                    <a href="#reservations" class="inline-block text-messager-gold border-b border-messager-gold pb-1 hover:text-white hover:border-white transition-colors">
+                        <span class="lang-en">Inquire Now &rarr;</span><span class="lang-fr">Se Renseigner &rarr;</span>
+                    </a>
+                </div>
+                <div class="w-full md:w-1/2 relative reveal-right perspective-1000">
+                    <div class="relative z-10 transform rotate-y-12 hover:rotate-y-0 transition-transform duration-1000 ease-out preserve-3d">
+                        <img src="https://images.unsplash.com/photo-1519671482538-518b5c2bf4c6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Private Dining" class="w-full shadow-2xl rounded-sm border-r-4 border-b-4 border-messager-gold/50">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Preview -->
+    <section id="gallery" class="py-24 bg-messager-blue-light">
+        <div class="container mx-auto px-6">
+            <div class="flex justify-between items-end mb-12">
+                <div>
+                    <h4 class="text-messager-gold tracking-widest uppercase text-sm mb-2">
+                        <span class="lang-en">Atmosphere</span><span class="lang-fr">Atmosphère</span>
+                    </h4>
+                    <h2 class="font-serif text-4xl text-white">
+                        <span class="lang-en">The Experience</span><span class="lang-fr">L'Expérience</span>
+                    </h2>
+                </div>
+                <div class="flex gap-4">
+                    <button class="w-12 h-12 border border-gray-600 rounded-full flex items-center justify-center hover:bg-messager-gold hover:text-messager-blue hover:border-messager-gold transition-all" id="slide-prev"><i class="fas fa-arrow-left"></i></button>
+                    <button class="w-12 h-12 border border-gray-600 rounded-full flex items-center justify-center hover:bg-messager-gold hover:text-messager-blue hover:border-messager-gold transition-all" id="slide-next"><i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <!-- Horizontal Scroll Container -->
+            <div class="flex overflow-x-auto gap-6 pb-8 snap-x no-scrollbar" id="gallery-container">
+                <img src="https://images.unsplash.com/photo-1550966871-3ed3c47e2ce2?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-80 h-[28rem] object-cover flex-shrink-0 snap-center grayscale hover:grayscale-0 transition-all duration-500 cursor-crosshair rounded-sm" alt="Interior">
+                <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-80 h-[28rem] object-cover flex-shrink-0 snap-center grayscale hover:grayscale-0 transition-all duration-500 cursor-crosshair rounded-sm" alt="Chef">
+                <img src="https://images.unsplash.com/photo-1578474843222-276bb082046a?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-80 h-[28rem] object-cover flex-shrink-0 snap-center grayscale hover:grayscale-0 transition-all duration-500 cursor-crosshair rounded-sm" alt="Wine">
+                <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-80 h-[28rem] object-cover flex-shrink-0 snap-center grayscale hover:grayscale-0 transition-all duration-500 cursor-crosshair rounded-sm" alt="Detail">
+                <img src="https://images.unsplash.com/photo-1525610553991-2bede1a236e2?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-80 h-[28rem] object-cover flex-shrink-0 snap-center grayscale hover:grayscale-0 transition-all duration-500 cursor-crosshair rounded-sm" alt="Bar">
+            </div>
+        </div>
+    </section>
+
+    <!-- Reservation / Footer -->
+    <section id="reservations" class="bg-messager-blue pt-24 pb-0 relative">
+        <div class="container mx-auto px-6 mb-20">
+            <div class="bg-messager-gold text-messager-blue p-12 md:p-16 relative overflow-hidden rounded-sm reveal-up shadow-2xl">
+                <!-- Decorative Circle -->
+                <div class="absolute -right-20 -bottom-20 w-64 h-64 border-[30px] border-messager-blue/10 rounded-full animate-spin-slow" style="animation-duration: 20s"></div>
+                
+                <div class="relative z-10 flex flex-col md:flex-row justify-between items-center gap-8">
+                    <div class="text-center md:text-left">
+                        <h2 class="font-serif text-3xl md:text-5xl mb-2 font-bold">
+                            <span class="lang-en">Reserve Your Table</span><span class="lang-fr">Réservez Votre Table</span>
+                        </h2>
+                        <p class="text-messager-blue/80 font-medium">
+                            <span class="lang-en">Join us at Ange Raphaël or Grand Mall.</span><span class="lang-fr">Rejoignez-nous à Ange Raphaël ou Grand Mall.</span>
+                        </p>
+                    </div>
+                    <a href="tel:+237693568639" class="bg-messager-blue text-white px-10 py-5 uppercase tracking-widest text-sm hover:bg-white hover:text-messager-blue transition-all duration-300 font-bold shadow-lg transform hover:-translate-y-1">
+                        6 93 56 86 39
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mt-20 pt-12">
+                <div>
+                    <h3 class="font-serif text-2xl text-white mb-6">Le Messager</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-4">
+                        <strong class="text-white">Ange Raphaël</strong><br>
+                        Douala, Cameroun
+                    </p>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-4">
+                        <strong class="text-white">Douala Grand Mall</strong><br>
+                        Douala, Cameroun
+                    </p>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        <a href="mailto:restiice237@gmail.com" class="hover:text-messager-gold transition-colors">restiice237@gmail.com</a>
+                    </p>
+                    <div class="flex gap-4 mt-6">
+                        <a href="#" class="w-10 h-10 rounded-full border border-gray-600 flex items-center justify-center text-gray-400 hover:text-white hover:bg-messager-gold hover:border-messager-gold transition-all"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full border border-gray-600 flex items-center justify-center text-gray-400 hover:text-white hover:bg-messager-gold hover:border-messager-gold transition-all"><i class="fab fa-facebook-f"></i></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-white uppercase tracking-widest text-sm mb-6"><span class="lang-en">Hours</span><span class="lang-fr">Horaires</span></h4>
+                    <ul class="text-gray-400 text-sm space-y-3">
+                        <li class="flex justify-between border-b border-gray-800 pb-2"><span>Mon - Thu</span> <span>10:00 - 22:00</span></li>
+                        <li class="flex justify-between border-b border-gray-800 pb-2"><span>Fri - Sat</span> <span>10:00 - 23:00</span></li>
+                        <li class="flex justify-between text-messager-gold"><span>Sunday</span> <span>12:00 - 22:00</span></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white uppercase tracking-widest text-sm mb-6">Newsletter</h4>
+                    <form class="flex border-b border-gray-600 pb-2">
+                        <input type="email" placeholder="Email address" class="bg-transparent w-full outline-none text-white text-sm placeholder-gray-500 focus:placeholder-white transition-all">
+                        <button class="text-messager-gold uppercase text-xs tracking-widest hover:text-white transition-colors">Send</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Google Map -->
+        <div class="w-full h-80 grayscale hover:grayscale-0 transition-all duration-700">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2624.9916256937604!2d2.348800015674068!3d48.85837007928757!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47e66e1f06e2b70f%3A0x40b82c3688c9460!2sParis%2C%20France!5e0!3m2!1sen!2sus!4v1625070000000!5m2!1sen!2sus" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+        </div>
+
+        <div class="bg-black py-6 text-center text-gray-600 text-xs">
+            <div class="container mx-auto">
+                &copy; 2026 Designed by JnoDavid. All rights reserved.
+            </div>
+        </div>
+    </section>
+
+    <!-- Go To Top Button -->
+    <button id="go-top-btn" class="fixed bottom-8 right-8 bg-messager-gold text-messager-blue w-12 h-12 flex items-center justify-center rounded-sm shadow-lg hover:bg-white transition-all z-40">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <!-- JS Logic -->
+    <script>
+        gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+        // --- Bilingual Logic ---
+        const langBtns = document.querySelectorAll('#lang-toggle, #lang-toggle-mobile');
+        let currentLang = 'en';
+
+        langBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentLang = currentLang === 'en' ? 'fr' : 'en';
+                document.body.classList.toggle('fr-active');
+                
+                // Animate text change slightly
+                gsap.fromTo("h1, h2, p, .menu-item h3", 
+                    { opacity: 0.8 }, 
+                    { opacity: 1, duration: 0.3 }
+                );
+            });
+        });
+
+        // --- Animation & Interaction ---
+        window.addEventListener('load', () => {
+            // Intro
+            const tl = gsap.timeline();
+            tl.to("#loader-text", { duration: 1.5, opacity: 1, y: 0, ease: "power3.out" })
+              .to("#loader-line", { duration: 1, width: "200px", ease: "power3.inOut" }, "-=1")
+              .to("#preloader", { duration: 1, y: "-100%", ease: "power4.inOut", delay: 0.5 })
+              .from(".hero-line", { duration: 1.5, y: 100, opacity: 0, stagger: 0.2, ease: "power4.out" })
+              .to(".hero-btn", { duration: 1, opacity: 1, ease: "power2.out" }, "-=0.5");
+
+            initScrollAnimations();
+        });
+
+        function initScrollAnimations() {
+            // Navbar Glass Effect
+            ScrollTrigger.create({
+                start: "top -80",
+                end: 99999,
+                toggleClass: {className: "bg-messager-blue/95 shadow-lg backdrop-blur-md", targets: "#navbar"}
+            });
+
+            // Parallax Hero
+            gsap.to("#hero-img", {
+                yPercent: 30,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: "header",
+                    start: "top top",
+                    end: "bottom top",
+                    scrub: true
+                }
+            });
+
+            // Text Reveals (Left/Right/Up)
+            const revealSettings = { duration: 1.2, ease: "power3.out" };
+
+            gsap.utils.toArray('.reveal-left').forEach(el => {
+                gsap.from(el, { ...revealSettings, x: -60, opacity: 0, scrollTrigger: { trigger: el, start: "top 85%" } });
+            });
+            gsap.utils.toArray('.reveal-right').forEach(el => {
+                gsap.from(el, { ...revealSettings, x: 60, opacity: 0, scrollTrigger: { trigger: el, start: "top 85%" } });
+            });
+            gsap.utils.toArray('.reveal-up').forEach(el => {
+                gsap.from(el, { ...revealSettings, y: 60, opacity: 0, scrollTrigger: { trigger: el, start: "top 90%" } });
+            });
+
+            // Menu Items Staggered Entry with Side Motion
+            gsap.from(".menu-item", {
+                scrollTrigger: { trigger: "#menu", start: "top 70%" },
+                x: (i) => i % 2 === 0 ? -50 : 50, // Alternate left/right entry
+                opacity: 0,
+                stagger: 0.15,
+                duration: 1,
+                ease: "power3.out"
+            });
+
+            // Quote Parallax
+            gsap.from("#quote-container", {
+                scrollTrigger: { trigger: "#quote-container", start: "top 80%", scrub: 1 },
+                y: 50,
+                opacity: 0.5
+            });
+
+            // Go To Top Button Visibility
+            window.addEventListener("scroll", () => {
+                const btn = document.getElementById("go-top-btn");
+                if (window.scrollY > 500) {
+                    btn.classList.add("visible");
+                } else {
+                    btn.classList.remove("visible");
+                }
+            });
+            
+            // Go to Top Action
+            document.getElementById("go-top-btn").addEventListener("click", () => {
+                gsap.to(window, { duration: 1, scrollTo: 0, ease: "power2.inOut" });
+            });
+        }
+
+        // Mobile Menu
+        const menuBtn = document.getElementById('menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+        let isMenuOpen = false;
+
+        menuBtn.addEventListener('click', () => {
+            isMenuOpen = !isMenuOpen;
+            if (isMenuOpen) {
+                mobileMenu.classList.remove('translate-x-full');
+                gsap.fromTo('.mobile-link', {y: 30, opacity: 0}, {y: 0, opacity: 1, stagger: 0.1, duration: 0.6, delay: 0.2});
+            } else {
+                mobileMenu.classList.add('translate-x-full');
+            }
+        });
+        mobileLinks.forEach(link => link.addEventListener('click', () => { isMenuOpen = false; mobileMenu.classList.add('translate-x-full'); }));
+
+        // Gallery Buttons
+        const galleryContainer = document.getElementById('gallery-container');
+        document.getElementById('slide-next').addEventListener('click', () => galleryContainer.scrollBy({left: 350, behavior: 'smooth'}));
+        document.getElementById('slide-prev').addEventListener('click', () => galleryContainer.scrollBy({left: -350, behavior: 'smooth'}));
+    </script>
+</body>
+</html>
